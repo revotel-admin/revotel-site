@@ -12,7 +12,7 @@ import datetime
 TODAY = datetime.date.today().isoformat()
 GUIDE_DATE = "2026-10-13"
 
-PHONE1, PHONE1_TEL, PHONE1_WA = "+91 81719 99631", "+918171999631", "918171999631"
+PHONE1, PHONE1_TEL, PHONE1_WA = "+91 91050 80999", "+919105080999", "919105080999"
 EMAIL2 = "info@revotel.in"
 TAWK = """<!--Start of Tawk.to Script (loads after first interaction or a few seconds, to keep pages fast)-->
 <script type="text/javascript">
@@ -34,6 +34,70 @@ window.addEventListener("load",function(){setTimeout(load,6000);});
 })();
 </script>
 <!--End of Tawk.to Script-->"""
+MUSIC = """<!--Background music: off by default, starts only when a visitor taps the button.-->
+<style>
+.rv-music{position:fixed;left:92px;bottom:34px;z-index:2147483000;display:flex;align-items:center;gap:8px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.92);color:#0a2a31;font:600 13px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:10px 14px;border-radius:999px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.14);backdrop-filter:blur(6px)}
+.rv-music:hover{background:#fff}.rv-music svg{width:16px;height:16px;flex:none}
+.rv-music[aria-pressed=true]{background:#00c4cc;color:#032a2d;border-color:transparent}
+@media (max-width:680px){.rv-music{left:78px;bottom:24px;padding:9px 12px}.rv-music span{display:none}}
+</style>
+<button class="rv-music" id="rv-music" type="button" aria-pressed="false" aria-label="Turn background music on">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Music</span></button>
+<script>
+(function(){
+var btn=document.getElementById("rv-music"); if(!btn) return;
+var au=null,on=false,fade=null,TARGET=0.35;
+function ramp(to,ms,done){
+ clearInterval(fade); var from=au.volume,t0=Date.now();
+ fade=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms); au.volume=Math.max(0,Math.min(1,from+(to-from)*k)); if(k>=1){clearInterval(fade); if(done) done();}},50);
+}
+function setUi(v){
+ btn.setAttribute("aria-pressed",v?"true":"false"); btn.setAttribute("aria-label",v?"Turn background music off":"Turn background music on"); btn.lastChild.textContent=v?"Music on":"Music";
+}
+function start(auto){
+ if(!au){au=new Audio("/audio/ambient.mp3"); au.loop=true; au.preload="auto"; au.volume=0; au.addEventListener("error",function(){btn.style.display="none";});}
+ on=true; setUi(true);
+ var p=au.play();
+ if(p&&p.catch){p.catch(function(){on=false;setUi(false);if(auto) waitForTap();});}
+ ramp(TARGET,2500);
+ if(!auto){try{sessionStorage.setItem("rv_music","on");}catch(e){}}
+}
+function waitForTap(){
+ var r=function(ev){["pointerdown","keydown","touchend","click"].forEach(function(n){window.removeEventListener(n,r,true);}); if(!on && !(ev.target&&btn.contains(ev.target))){var off=false;try{off=sessionStorage.getItem("rv_music")==="off";}catch(e){} if(!off) start(true);} };
+ ["pointerdown","keydown","touchend","click"].forEach(function(n){window.addEventListener(n,r,true);});
+}
+function stop(){
+ on=false; setUi(false);
+ if(au){ramp(0,900,function(){if(!on) au.pause();});}
+ try{sessionStorage.setItem("rv_music","off");}catch(e){}
+}
+btn.addEventListener("click",function(){on?stop():start();});
+// automatic mode: try to play as soon as the page loads. Browsers often block sound until the first tap or key press, so then it starts on that first interaction. A visitor who switches it off stays off for the rest of the visit.
+var off=false; try{off=sessionStorage.getItem("rv_music")==="off";}catch(e){}
+if(!off){ start(true); }
+})();
+</script>"""
+COOKIE = """<!--Cookie notice: the live chat works whether or not a visitor accepts-->
+<style>
+.rv-cookie{position:fixed;left:170px;right:20px;bottom:18px;z-index:2147482990;display:none;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#0a2a31;color:#e6f2f3;border-radius:16px;padding:14px 18px;box-shadow:0 8px 30px rgba(0,0,0,.28);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px}
+.rv-cookie.show{display:flex}.rv-cookie p{margin:0;flex:1 1 320px}.rv-cookie a{color:#7ff0f4;text-decoration:underline}
+.rv-cookie .btns{display:flex;gap:8px}.rv-cookie button{font:600 14px/1 system-ui,sans-serif;border-radius:999px;padding:10px 18px;cursor:pointer;border:1px solid #7ff0f4;background:transparent;color:#e6f2f3}
+.rv-cookie button.yes{background:#00c4cc;border-color:#00c4cc;color:#032a2d}
+@media (max-width:680px){.rv-cookie{left:10px;right:10px;bottom:84px}}
+</style>
+<div class="rv-cookie" id="rv-cookie" role="region" aria-label="Cookie notice"><p>Our live chat uses cookies to keep your conversation going. You can use the chat and this site without accepting. See our <a href="/privacy/">privacy policy</a>.</p><div class="btns"><button type="button" class="yes" id="rv-cookie-yes">Accept</button><button type="button" id="rv-cookie-no">Close</button></div></div>
+<script>
+(function(){
+var b=document.getElementById("rv-cookie"); if(!b) return;
+function get(){try{return localStorage.getItem("rv_cookie");}catch(e){return null;}}
+function set(v){try{localStorage.setItem("rv_cookie",v);}catch(e){}}
+function hide(){b.classList.remove("show");}
+if(!get()) b.classList.add("show");
+document.getElementById("rv-cookie-yes").addEventListener("click",function(){set("accepted");hide();});
+document.getElementById("rv-cookie-no").addEventListener("click",function(){set("closed");hide();});
+document.addEventListener("click",function(ev){var t=ev.target; if(t&&t.getAttribute&&t.getAttribute("data-cookie-settings")!==null){ev.preventDefault();b.classList.add("show");}});
+})();
+</script>"""
 FONTS = ("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800"
          "&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap")
 
@@ -458,8 +522,8 @@ LOCAL = {"@context": "https://schema.org", "@type": ["LocalBusiness", "Professio
     "areaServed": [{"@type": "Country", "name": "India"}, {"@type": "Country", "name": "United Arab Emirates"}, {"@type": "Country", "name": "Thailand"}],
     "sameAs": [LINKEDIN], "priceRange": "Custom"}
 PERSON = {"@context": "https://schema.org", "@type": "Person", "@id": BASE + "/about/#ravneet", "name": "Ravneet Bhalla",
-    "jobTitle": "Founder, Revotel; founding team, Towno / Foodle Plus", "image": BASE + "/images/ravneet.jpg", "url": BASE + "/about/", "sameAs": [LINKEDIN],
-    "worksFor": [{"@type": "Organization", "name": "Intellego Tech Solutions"}, {"@id": BASE + "/#org"}],
+    "jobTitle": "Founder, Revotel; co-founder, Intellego Tech Solutions", "image": BASE + "/images/ravneet.jpg", "url": BASE + "/about/", "sameAs": [LINKEDIN],
+    "worksFor": [{"@id": BASE + "/#org"}, {"@type": "Organization", "name": "Intellego Tech Solutions"}],
     "knowsAbout": ["Hotel revenue management", "Hotel PMS", "Online travel agencies", "Hotel distribution"]}
 
 def nav_html(cur):
@@ -483,7 +547,7 @@ def footer_html(cur):
 <div><h3>Technology</h3><ul>{tch}</ul></div>
 <div><h3>Destinations</h3><ul>{dst}</ul></div>
 <div><h3>Company</h3><ul><li><a href="{href(cur, "results")}">Results</a></li><li><a href="{href(cur, "insights")}">Insights</a></li><li><a href="{href(cur, "about")}">About</a></li><li><a href="{href(cur, "contact")}">Contact</a></li>
-<li><a href="{LINKEDIN}" rel="me noopener">Ravneet on LinkedIn</a></li><li><a href="https://www.facebook.com/revotel.in/">Facebook</a></li><li><a href="{href(cur, "privacy")}">Privacy</a></li></ul></div></div>
+<li><a href="{LINKEDIN}" rel="me noopener">Ravneet on LinkedIn</a></li><li><a href="https://www.facebook.com/revotel.in/">Facebook</a></li><li><a href="{href(cur, "privacy")}">Privacy</a></li><li><a href="{href(cur, "terms")}">Terms and conditions</a></li><li><a href="#" data-cookie-settings>Cookie settings</a></li></ul></div></div>
 <p class="fine">&copy; 2026 Revotel. Hotel consulting from Dehradun, Ghaziabad and Goa. Serving India, Dubai, Thailand, Bhutan, Sri Lanka and Nepal.</p></footer>'''
 
 def _ld(obj):
@@ -532,6 +596,8 @@ def page(path, title, desc, body, schemas, og_type="website", noindex=False, ima
 </main>
 {footer_html(path)}
 {TAWK}
+{MUSIC}
+{COOKIE}
 </body>
 </html>
 '''
@@ -618,9 +684,9 @@ def build_home():
     steps = "".join(f"<li><h3>{e(t)}</h3><p>{e(d)}</p></li>" for t, d in LAUNCH_STEPS)
     chips = "".join(f"<li>{e(o)}</li>" for o in OTAS)
     _li = lambda hid: "".join(f'<li{" aria-hidden=true" if hid else ""} style="background:{bg}"><img src="{_ota_src(n)}" alt="{"" if hid else e(nm)}" height="56" loading="lazy"></li>' for n, nm, bg in OTA_LOGOS)
-    ota_strip = ('<section class="ota" aria-label="OTA partners"><div class="ota-head"><h2>Our OTA partners</h2>'
+    ota_strip = ('<section class="ota" aria-label="Platforms we list on"><div class="ota-head"><h2>Platforms we list on</h2>'
         '<p class="muted">Your rooms, live on the channels guests actually book from. We manage rates and inventory across all of them.</p></div>'
-        '<ul class="ota-track">' + _li(False) + _li(True) + '</ul></section>')
+        '<ul class="ota-track">' + _li(False) + _li(True) + '</ul><p class="caption" style="text-align:center;margin-top:.8rem">Logos and names belong to their respective owners. No endorsement is implied.</p></section>')
     cms = "".join(f"<li>{e(o)}</li>" for o in CHANNEL_MANAGERS)
     _items = [(o["title"], o["desc"], "insights/" + o["slug"]) for o in POSTS[:3]]
     _items += [(a_["h1"], a_["intro"], "insights/" + a_["slug"]) for a_ in ARTICLES][:max(0, 3 - len(_items))]
@@ -731,7 +797,7 @@ def guide_page(g):
     secs = "".join(f'<section class="section"><div class="split"><div class="stack"><h2>{e(h)}</h2></div><div class="stack prose">{fix(b)}</div></div></section>' for h, b in g["blocks"])
     others = "".join(f'<li><a href="{href(p, "technology/" + o["slug"])}">{e(o["h1"])}</a></li>' for o in GUIDES if o["slug"] != g["slug"])
     body = f'''<section class="hero single"><div class="stack">{crumbs_html(p, crumbs)}<h1>{e(g["h1"])}</h1><p class="lead">{e(g["intro"])}</p>
-<p class="muted" style="font-size:.92rem">By <a href="{href(p, "about")}">Ravneet Bhalla</a> &middot; Last updated 13 October 2026. Disclosure: Revotel makes Foodle+, one of the PMS options discussed here.</p>
+<p class="muted" style="font-size:.92rem">By <a href="{href(p, "about")}">Ravneet Bhalla</a> &middot; Last updated 13 October 2026. Disclosure: Foodle+ is built by Intellego Tech Solutions, which our founder co-founded, and is one of the PMS options discussed here.</p>
 <div class="btn-row"><a class="btn primary" href="https://wa.me/{PHONE1_WA}?text=I%20would%20like%20a%20Foodle%2B%20demo">Book a Foodle+ demo on WhatsApp</a><a class="btn" href="{href(p, "technology/foodle-plus")}">See Foodle+</a></div></div></section>
 {secs}
 <section class="section"><div class="split"><div class="stack"><h2>Questions</h2></div>{faq_block(g["faqs"])}</div></section>
@@ -752,7 +818,7 @@ def hub_tech():
     body = f'''<section class="hero single"><div class="stack">{crumbs_html(p, crumbs)}<h1>Foodle+ cloud PMS and hotel technology</h1>
 <p class="lead">Foodle+ is our AI hotel PMS, guest experience system and POS. We pair it with channel managers we trust and a revenue team that sets the rates. Foodle+ is also written Foodle Plus, or FP for short. Pricing is custom to your property and budget.</p></div></section>
 <section class="section"><div class="rows">{rows}</div></section>
-<section class="section"><div class="split"><div class="stack"><h2>Hotel PMS guides</h2><p class="muted">Plain-language help for choosing a cloud PMS. Foodle+ is our own product, and these guides say so.</p></div><div class="rows">{grows}</div></div></section>{cta_block(p, "See Foodle+ at your hotel")}'''
+<section class="section"><div class="split"><div class="stack"><h2>Hotel PMS guides</h2><p class="muted">Plain-language help for choosing a cloud PMS. Foodle+ is built by a company our founder co-founded, and these guides say so.</p></div><div class="rows">{grows}</div></div></section>{cta_block(p, "See Foodle+ at your hotel")}'''
     add(p, "Foodle+ Cloud PMS & GEMS for Hotels in India | Revotel",
         "Foodle+ is a cloud hotel PMS, guest experience system (GEMS) and POS built with AI, working with STAAH and Aiosell. Plus plain guides to choosing a PMS.",
         body, [ORG, crumb_schema(crumbs)])
@@ -854,7 +920,7 @@ def about_page():
 <section class="section"><div class="split"><div class="stack"><img src="{photo}" alt="Ravneet Bhalla of Revotel, Foodle+ and Towno" width="240" height="240" style="width:240px;height:240px;border-radius:24px;object-fit:cover" loading="lazy">
 <p><a class="btn" href="{LINKEDIN}" rel="me noopener" target="_blank">Ravneet on LinkedIn</a></p></div>
 <div class="prose"><h2>About Ravneet Bhalla</h2>
-<p>Ravneet Bhalla was formerly with MakeMyTrip, heading Goa, and has more than a decade of experience in hospitality. He founded Revotel and is part of the founding team of Towno and Foodle Plus, which currently operate under the Intellego Tech Solutions brand.</p>
+<p>Ravneet Bhalla was formerly with MakeMyTrip, heading Goa, and has more than a decade of experience in hospitality. He founded Revotel, his own hotel consulting practice, before co-founding Intellego Tech Solutions, the company behind Towno and Foodle Plus. Revotel and Foodle Plus work closely together.</p>
 <p>Ravneet is a doctor (physical therapist). He studied and practised in Bangalore before moving into hotels. He has also worked in operations at a sports company, where he developed and launched an inventory management process, and he has held a media profile as an emcee and karaoke jockey. He holds an MBA in Marketing and Sales and was top of his batch (2012 to 2014).</p>
 <p>That mix of OTA experience, hotel operations and technology is why Revotel pairs revenue management with its own PMS, Foodle+.</p>
 <p>The Revotel team works with hotels, resorts, B&amp;Bs, guest houses and apartments in India, Thailand and other markets, most of them in Goa. Ravneet's own track record since 2017 covers more than 100 such properties, and the work goes well beyond launches.</p></div></div></section>
@@ -893,7 +959,7 @@ def contact_page():
 <option>New hotel launch</option><option>Revenue management</option><option>OTA and distribution</option><option>Reputation and reviews</option><option>Staff training</option><option>Not sure yet</option></select></label>
 <label for="f-msg">Message<textarea id="f-msg" name="message"></textarea></label>
 <div class="btn-row"><button class="btn primary" type="submit" id="send-wa">Send on WhatsApp</button><button class="btn" type="button" id="send-mail">Send by email</button></div>
-<p class="caption">* Required. By sending, you agree that we may contact you about your enquiry. See our <a href="{href(p, "privacy")}">privacy page</a>. This opens WhatsApp or your email app with your message filled in. Nothing is stored on this site.</p>
+<p class="caption">* Required. By sending, you agree that we may contact you about your enquiry. See our <a href="{href(p, "privacy")}">privacy policy</a> and <a href="{href(p, "terms")}">terms and conditions</a>. This opens WhatsApp or your email app with your message filled in. Nothing is stored on this site.</p>
 <p class="caption" id="form-note" role="status" aria-live="polite"></p></form></div></section>
 {offices_html()}'''
     script = f'''<script>
@@ -913,7 +979,7 @@ def contact_page():
     window.location.href="mailto:{EMAIL2}?subject="+encodeURIComponent("Enquiry from revotel.in")+"&body="+encodeURIComponent(text());}});
 }})();
 </script>'''
-    html_ = page(p, "Contact Revotel | Hotel Consultants", "Contact Revotel for hotel launch, revenue management and OTA consulting. WhatsApp +91 81719 99631 or email info@revotel.in.",
+    html_ = page(p, "Contact Revotel | Hotel Consultants", "Contact Revotel for hotel launch, revenue management and OTA consulting. WhatsApp +91 91050 80999 or email info@revotel.in.",
                  body + script, [ORG, LOCAL, crumb_schema(crumbs)])
     PAGES.append((p, html_))
 
@@ -1180,19 +1246,51 @@ def hub_insights():
 
 def privacy_page():
     p = "privacy"
-    crumbs = [("Home", ""), ("Privacy", "privacy")]
-    body = f'''<section class="hero single"><div class="stack">{crumbs_html(p, crumbs)}<h1>Privacy</h1><p class="muted">Last updated 26 November 2026</p></div></section>
+    crumbs = [("Home", ""), ("Privacy policy", "privacy")]
+    body = f'''<section class="hero single"><div class="stack">{crumbs_html(p, crumbs)}<h1>Privacy policy</h1><p class="muted">Last updated 12 December 2026</p></div></section>
 <section class="section"><div class="prose">
-<h2>Who we are</h2><p>This site is run by Revotel, part of Intellego Tech Solutions, based at the Dehradun address on our <a href="{href(p, "contact")}">contact page</a>. Revotel is the data controller for the information described below.</p>
-<h2>What this site collects</h2><p>This site does not store your details. The contact form creates a message on your own device and opens WhatsApp or your email app. Nothing you type is sent to our servers until you send the message yourself.</p>
-<h2>Messages you send us</h2><p>When you contact us on WhatsApp, by email or by phone, we use your details only to reply and to provide the service you ask for. We do not sell them.</p>
-<h2>Third parties</h2><p>Pages load fonts from Google Fonts, which means Google receives your browser's request. WhatsApp links open WhatsApp, which has its own privacy policy.</p>
-<h2>Cookies, chat and analytics</h2><p>This site uses a live chat widget from Tawk.to. When it loads, Tawk.to may set cookies and receive your IP address, browser details and anything you type in the chat. Their privacy policy applies to that data. Chats are monitored by Revotel so we can reply. You can block cookies in your browser settings and still use the site, or contact us directly on WhatsApp or email instead.</p>
-<h2>How long we keep messages</h2><p>We keep enquiry messages and chat transcripts for as long as needed to respond and to run any service you ask for, and delete them on request.</p>
-<h2>Your rights and deletion requests</h2><p>To see, correct or delete what we hold about you, email {EMAIL2} from the address you used. We will respond within a reasonable time.</p>
-<h2>Client data</h2><p>Results shown on this site come from client booking data, with hotel names and guest details removed.</p>
-<h2>Contact</h2><p>Questions about this page: {EMAIL2}.</p></div></section>'''
-    add(p, "Privacy | Revotel", "How Revotel handles information on this website.", body, [ORG, crumb_schema(crumbs)])
+<p>This policy explains what information Revotel collects through this website, why, who else receives it, and your choices. We aim to keep it short and plain.</p>
+<h2>Who we are</h2><p>This site is run by Revotel, a proprietorship of Ravneet Bhalla, at {ADDR_FULL}. Revotel decides how the information described here is used. For anything in this policy, write to {EMAIL2}. Foodle+ and Towno are products of Intellego Tech Solutions, which handles the data in those products under its own terms and privacy policy.</p>
+<h2>What we collect</h2>
+<ul class="checks"><li><strong>Messages you send us:</strong> your name, phone number or email and what you tell us, when you use the contact form, WhatsApp, email or phone.</li>
+<li><strong>Chat conversations:</strong> what you type in the live chat, plus technical details such as your IP address, browser and approximate location.</li>
+<li><strong>Basic technical data:</strong> like any website, our hosting provider records standard server logs such as IP address, pages requested and time.</li></ul>
+<p>The contact form on this site does not send your details to our servers. It prepares a message on your own device and opens WhatsApp or your email app, and nothing leaves your device until you press send there.</p>
+<h2>Why we use it</h2><p>We use your information to reply to you, to prepare proposals and provide the services you ask for, to keep our website secure and working, and to meet legal and tax obligations. We do not sell your information and we do not use it for automated decisions about you.</p>
+<h2>Who receives it</h2>
+<ul class="checks"><li><strong>Tawk.to</strong> provides our live chat and stores chat transcripts on its servers, which may be outside India.</li>
+<li><strong>WhatsApp (Meta)</strong> handles messages you send through WhatsApp links, under its own privacy policy.</li>
+<li><strong>Zoho</strong> hosts our business email.</li>
+<li><strong>Netlify</strong> hosts this website and records standard server logs.</li>
+<li><strong>Google Fonts</strong> supplies the fonts on our pages, so your browser contacts Google when a page loads.</li></ul>
+<p>We may also share information where the law requires it. Each of these providers has its own privacy policy.</p>
+<h2>Cookies</h2><p>Our live chat (Tawk.to) uses cookies to remember your conversation and to run the chat. You can use the chat and the rest of this site without clicking Accept on the cookie notice. You can block or delete cookies in your browser settings, and the site will still work. Choosing Accept or Close on the notice is remembered in your browser, and you can open the notice again from "Cookie settings" in the footer. Background music is played from a file on this site and does not use cookies.</p>
+<h2>How long we keep information</h2><p>We keep enquiry messages and chat transcripts only as long as needed to reply and to provide any service you ask for, and then for the period needed for our records, tax and legal needs. After that we delete or anonymise them.</p>
+<h2>Your rights</h2><p>You can ask us to tell you what we hold about you, correct it, delete it, or stop using it. You can also withdraw consent you have given. Email {EMAIL2} from the address you used, and we will reply within a reasonable time. You may also have rights under the Digital Personal Data Protection Act, 2023 and other laws that apply to you, including the right to complain to the relevant authority.</p>
+<h2>Children</h2><p>This website is for hotel owners and managers. It is not aimed at children, and we do not knowingly collect information from them.</p>
+<h2>Security</h2><p>The site is served over HTTPS and we limit access to the tools that manage it. No system is completely secure, so please do not send us sensitive details such as card numbers or passwords through the contact options.</p>
+<h2>Client data and case studies</h2><p>Results shown on this site come from client booking reports. Hotel names, guest names and guest details are removed.</p>
+<h2>Changes to this policy</h2><p>We may update this policy and will change the date at the top when we do. See also our <a href="{href(p, "terms")}">terms and conditions</a>.</p>
+<h2>Contact</h2><p>Questions or requests about your information: {EMAIL2}, or call or WhatsApp {PHONE1}.</p></div></section>'''
+    add(p, "Privacy Policy | Revotel", "How Revotel collects, uses and protects information on this website, including live chat and cookies, and how to contact us about your data.", body, [ORG, crumb_schema(crumbs)])
+
+def terms_page():
+    p = "terms"
+    crumbs = [("Home", ""), ("Terms and conditions", "terms")]
+    body = f'''<section class="hero single"><div class="stack">{crumbs_html(p, crumbs)}<h1>Terms and conditions</h1><p class="muted">Last updated 12 December 2026</p></div></section>
+<section class="section"><div class="prose">
+<p>These terms apply to your use of revotel.in and to the consulting services offered by Revotel, a proprietorship of Ravneet Bhalla. Foodle+ and Towno are products of Intellego Tech Solutions, a private limited company, and are provided under their own agreements. By using this website you agree to these terms. If we sign a separate agreement with you for a service, that agreement applies first wherever it differs from this page.</p>
+<h2>Using this website</h2><p>The content is general information for hotel owners and managers. It is not legal, tax, financial or other professional advice. Please do not copy or reuse our text, images or case studies without written permission.</p>
+<h2>Payment terms</h2><p>Pricing is custom to your property and budget, and is agreed with you in writing. Our fees are charged a quarter (three months) in advance, and work starts once that payment is received. Payment terms are negotiable before signing and before payment, so tell us what works for you.</p>
+<h2>No refund policy</h2><p>Once an agreement is signed, fees are non-refundable.</p>
+<h2>Results are not guaranteed</h2><p>Results depend on professional advice being implemented, technology implementation (channel manager and PMS), market conditions, compset setup, the marketing plan, website promotions, social media promotions and much more. They are not guaranteed. Case studies on this site are anonymised and specific to those properties, and your results will differ.</p>
+<h2>OTA names and logos</h2><p>OTA logos and names belong to their respective owners. No endorsement is implied.</p>
+<h2>Third-party links</h2><p>This site links to other websites, such as LinkedIn, Facebook, WhatsApp and the sites of OTAs. We are not responsible for third-party links or for their content, availability or privacy practices.</p>
+<h2>Limits on our responsibility</h2><p>We take care over the information on this site, but we provide it as is. To the extent the law allows, Revotel is not liable for losses that come from using this website or relying on it.</p>
+<h2>Governing law</h2><p>These terms are governed by the laws of India. Courts at Dehradun, Uttarakhand have jurisdiction over any dispute.</p>
+<h2>Changes</h2><p>We may update these terms and will change the date at the top when we do.</p>
+<h2>Contact</h2><p>{EMAIL2}, or call or WhatsApp {PHONE1}. See also our <a href="{href(p, "privacy")}">privacy policy</a>.</p></div></section>'''
+    add(p, "Terms and Conditions | Revotel", "Terms for using revotel.in and for Revotel services: payment terms, no refund policy, results disclaimer and third-party links.", body, [ORG, crumb_schema(crumbs)])
 
 # ---------- LinkedIn posts (managed from /admin/, stored in posts.json) ----------
 import re as _re, datetime as _dt
@@ -1340,7 +1438,7 @@ for d in DESTS: dest_page(d)
 results_page(); hub_insights()
 for a_ in ARTICLES: article_page(a_)
 for po_ in POSTS: post_page(po_)
-privacy_page(); about_page(); contact_page()
+privacy_page(); terms_page(); about_page(); contact_page()
 
 if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
@@ -1353,6 +1451,8 @@ if not PREVIEW:
     os.makedirs(os.path.join(OUT, "images"))
     shutil.copy(os.path.join(HERE, "logo.png"), os.path.join(OUT, "images", "logo.png"))
     shutil.copytree(os.path.join(HERE, "ota"), os.path.join(OUT, "images", "ota"))
+    if os.path.isdir(os.path.join(HERE, "audio")):
+        shutil.copytree(os.path.join(HERE, "audio"), os.path.join(OUT, "audio"))
     for _f in ("ravneet.jpg", "og-default.png"):
         if os.path.exists(os.path.join(HERE, "images", _f)):
             shutil.copy(os.path.join(HERE, "images", _f), os.path.join(OUT, "images", _f))
@@ -1387,7 +1487,7 @@ if not PREVIEW:
     open(os.path.join(OUT, "_headers"), "w").write(
         "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n"
         "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n  Strict-Transport-Security: max-age=31536000\n"
-        "/images/*\n  Cache-Control: public, max-age=604800\n/css/*\n  Cache-Control: public, max-age=3600\n"
+        "/images/*\n  Cache-Control: public, max-age=604800\n/audio/*\n  Cache-Control: public, max-age=604800\n/css/*\n  Cache-Control: public, max-age=3600\n"
         "/admin/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n  X-Frame-Options: DENY\n"
         "  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n")
 print(len(PAGES), "pages ->", OUT)
